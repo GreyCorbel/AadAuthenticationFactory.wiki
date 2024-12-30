@@ -1,4 +1,3 @@
-# Simple usage
 Examples below show basic usage for the module:
 - creating a factory
 - requesting an access token
