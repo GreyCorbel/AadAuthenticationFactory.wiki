@@ -2,10 +2,9 @@ Module supports retrieval of tokens based on previously issued token. This is us
 - user authenticates against 1st tier with own credentials and passes resulting access token as authentication to 1st tier
 - 1st tier uses user's access token an an authenticatior to ask for access token to 2nd tier
 
-For detail on On-behalf-of flow, see [MS docs](https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/web-apps-apis/on-behalf-of-flow)
+This is useful for testing of configuration of authentication flows in multi-tier apps.
 
-## On-Behalf-Of flow
-This is useful for testing of authentication flows in multi-tier apps.
+_Note:_ For detail on On-behalf-of flow, see [MS docs](https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/web-apps-apis/on-behalf-of-flow)
 ```powershell
 $myTenant = 'mydomain.com'
 $myNativeClientId = '<enter appId of client app talking to 1st tier>'
