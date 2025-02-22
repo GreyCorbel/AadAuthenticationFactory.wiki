@@ -13,11 +13,13 @@ Sample demonstrates examination of resulting Access and ID tokens issued for cal
 # get default client id used by module
 Get-AadDefaultClientId
 #create authnetication factory with interactive browser login and cache it inside the module
-New-AadAuthenticationFactory -TenantId mytenant.com -DefaultScopes 'https://graph.microsoft.com/.default' -AuthMode Interactive
+#factory can have a name you can use to reference the factory
+New-AadAuthenticationFactory -TenantId mytenant.com -DefaultScopes 'https://graph.microsoft.com/.default' -AuthMode Interactive -Name myFactory
 
 #ask for token
 # token issued for default scopes specified when creating factory
-$Token = Get-AadToken
+#you can reference factory by name. If not specified, most recently created factory is used
+$Token = Get-AadToken -Factory myFactory
 
 #examine access token data
 $Token.AccessToken | Test-AadToken | Select -Expand Payload
