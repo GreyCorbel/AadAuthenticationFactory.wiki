@@ -77,6 +77,10 @@ if($null -ne $claimsChallenge)
         -ContentType 'application/json'
 
 }
+else
+{
+    Write-Error 'Could not call the API'
+}
 ```
 
 > *Note:* ToDoList app REST API we used in sample above is MS sample app that supports step-up authentication with authentication context is published [in MS GitHub samples repo](https://github.com/Azure-Samples/ms-identity-ca-auth-context/blob/main/README.md)
