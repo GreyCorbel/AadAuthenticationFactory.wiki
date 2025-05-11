@@ -9,9 +9,9 @@ Factory created with this paraneter announces its step-up capability, and when a
 When resource server requires step-up authentication, it returns `Unauthorized` error along with WWW-Authenticate header, directing client to ask for new token with specific claims representing authentication context required by resource.
 
 Factory is then capable to ask for such claims; claims are passed to factory in parameter `WwwAuthenticateParameters`. Request for new token with those claims trigger Conditional Access policy associated with requested authentication context that makes sure that all requirements are satisfied.
-Token with `acrs` claim containing requested authentication context is issues only when all requirements of conditional access policy are satisfied.
+Token with `acrs` claim containing requested authentication context is issued only when all requirements of conditional access policy are satisfied.
 
-Client can then can use the token spovided by step-up authentication again for authorization of request for the resource that previously ended up with `Unauthorized` result - request is expected to succeed because token contains claim with authorization context requested by resource.
+Client can then can use the token provided by step-up authentication again for authorization of request for the resource that previously failed with `Unauthorized` result - request is expected to succeed because token contains claim with authorization context requested by resource.
 
 ```powershell
 # Create factory for public client that has permission to ask tokens for backend API
