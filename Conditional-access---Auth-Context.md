@@ -28,7 +28,7 @@ new-aadAuthenticationFactory `
 
 # Retrieve access token to call REST API
 $header = Get-AadToken -AsHashTable
-# Token is expected to contain xms_cc clain that signalizes support for step-up authentication - check this out
+# Token is expected to contain xms_cc claim that signalizes support for step-up authentication - check this out
 $header | Test-AadToken -PayloadOnly
 
 # Call REST API
