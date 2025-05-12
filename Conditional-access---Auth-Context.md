@@ -83,4 +83,4 @@ else
 }
 ```
 
-> *Note:* ToDoList app REST API we used in sample above is MS sample app that supports step-up authentication with authentication context is published [in MS GitHub samples repo](https://github.com/Azure-Samples/ms-identity-ca-auth-context/blob/main/README.md)
+> *Note:* ToDoList app REST API we used in the sample above is MS sample app that supports step-up authentication with authentication context and is published [in MS GitHub samples repo](https://github.com/Azure-Samples/ms-identity-ca-auth-context/blob/main/README.md)

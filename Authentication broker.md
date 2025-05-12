@@ -11,7 +11,7 @@ Get-AadToken -Scopes 'https://management.azure.net/.default' | Test-AadToken -Pa
 ```
 ## Support from Proof-of-Possession (PoP) tokens
 Starting with version 3.2.0, module supports retrieval of PoP tokens in addition to Bearer tokens. For PoP tokens details, see [RFC7800](https://tools.ietf.org/html/rfc7800).  
-PoP token support is limited to public client with WAM flow. Also, resouce server is required to support PoP for PoP token to be issued.  
+PoP token support is limited to public client with WAM flow. Also, resource server is required to support PoP for PoP token to be issued.  
 For details, see [MSAL PoP support](https://learn.microsoft.com/en-us/entra/msal/dotnet/advanced/proof-of-possession-tokens) details.  
 Sample below shows hot to authenticate to MS Graph API with PoP token:
 ```powershell
@@ -22,5 +22,8 @@ $uri = 'https://graph.microsoft.com/v1.0/me/directReports'
 #this indicates interes in getting PoP token
 #we reach the uri behind the scenes to retrieve a nonce from resource server - nonce is needed to create a PoP token
 $h = Get-AadToken -Verbose -PoPRequestUri $uri -PopHttpMethod Get -AsHashTable
+#check out the token issued - it is not Bearer but PoP
+$h | Test-AadToekn
+#use the token for authentication with Graph API
 Invoke-RestMethod -uri $uri -Method Get -Headers $h | select -expand value
 ```
