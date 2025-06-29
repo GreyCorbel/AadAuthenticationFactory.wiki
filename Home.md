@@ -7,5 +7,5 @@ This wiki provides documentation of capabilities of module and code samples
 45. [Windows Integrated authentiaction](https://github.com/greycorbel/AadAuthenticationFactory/wiki/Windows%20Integrated%20auth)
 50. [On behalf of flow](https://github.com/greycorbel/AadAuthenticationFactory/wiki/On%20behalf%20of)
 60. [Windows authentication broker](https://github.com/greycorbel/AadAuthenticationFactory/wiki/Authentication%20broker)
-70. [B2C](https://github.com/greycorbel/AadAuthenticationFactory/wiki/B2C)
+70. [B2C and external tenants](https://github.com/greycorbel/AadAuthenticationFactory/wiki/B2C-and-external-tenants)
 80. [Proxy](https://github.com/greycorbel/AadAuthenticationFactory/wiki/Proxy)
