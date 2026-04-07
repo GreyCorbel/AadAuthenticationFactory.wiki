@@ -19,7 +19,7 @@ New-AadAuthenticationFactory `
 Get-AadToken -Scopes "$myB2CAPI/.default" | Test-AadToken -Verbose
 ```
 ## External tenants
-Module also supports external tenants. External tenant is a successor of B2C tenant and provides simplified experience for applications that need to authenticate users from external tenants.
+Module also supports external tenants. Microsoft Entra External ID covers many customer or external-user sign-in scenarios, but its configuration model differs from Azure AD B2C, so the two should be treated as related but distinct offerings.
 Sample below shows how to get AAD token usable to authenticate with applications integrated with external tenant
 
 ```powershell
@@ -38,5 +38,5 @@ Get-AadToken -Scopes $myResource | Test-AadToken -PayloadOnly
 
 Notes:
 - When configuring resource app's registration, be sure to configure scope(s) and make clientID of your client app an authorized client application - otherwise you may observe errors with loop of permission consent requests
-- No B2C policy is required anymore, instead, assign client application with sign-in policy in external tenant
+- External tenant configurations do not use Azure AD B2C policies in the same way as classic B2C samples, so configure the sign-in experience according to the tenant type you are using
 - Default client ID used by the module (1950a258-227b-4e31-a9cf-717495945fc2) is not supported in external tenants, so you need to specify your own client ID

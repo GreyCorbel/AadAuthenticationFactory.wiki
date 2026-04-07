@@ -37,7 +37,7 @@ $Token = Get-AadToken -ForceAuthentication
 ```
 
 ## Simple usage with single factory and custom client with client secret
-Module caches most-recently created factory. In this exampleů factory uses custom Client Id with client secret to authenticate with EntraID.
+Module caches most-recently created factory. In this example, factory uses custom Client Id with client secret to authenticate with Microsoft Entra ID.
 ```powershell
 $appId = '1b69b00f-08f0-4798-9976-af325f7f7526'
 $secret = 'xxxx'

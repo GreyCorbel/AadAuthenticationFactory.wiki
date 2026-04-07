@@ -7,8 +7,8 @@ This sample assumes that code runs in environment supporting Azure Managed ident
 New-AadAuthenticationfactory -UseManagedIdentity
 
 #get tokens from factory stored in session variable
-$configToken = Get-AadToken -Scopes 'https://azconfig.io'
-$vaultToken =  Get-AadToken -Scopes 'https://vault.azure.net'
+$configToken = Get-AadToken -Scopes 'https://azconfig.io/.default'
+$vaultToken =  Get-AadToken -Scopes 'https://vault.azure.net/.default'
 ```
 ## User assigned Managed identity
 This sample assumes that code runs in environment supporting user-assigned  Azure Managed identity and uses it to get tokens, and shows access token properties.  
