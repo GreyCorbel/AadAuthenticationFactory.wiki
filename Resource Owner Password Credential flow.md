@@ -1,5 +1,6 @@
-This module supports the Resource Owner Password Credential (ROPC) flow for legacy or test scenarios, but this flow is not recommended for new applications.  
-ROPC is commonly incompatible with modern identity protections such as MFA, Conditional Access, passwordless authentication, and many federated sign-in configurations. Prefer interactive, broker-based, device code, managed identity, or on-behalf-of flows whenever possible.  
+**Obsolete:** The Resource Owner Password Credential (ROPC) flow is obsolete. Support for this flow will be removed in the next release because Microsoft's initiative to enforce multifactor authentication is incompatible with password-only sign-in. Use an interactive, broker-based, device code, managed identity, or on-behalf-of flow instead.
+
+ROPC is incompatible with modern identity protections such as MFA, Conditional Access, passwordless authentication, and many federated sign-in configurations. The example below is retained only for legacy or test scenarios until support is removed.
 
 This sample uses ROPC to get token to access Teams REST API that expects authentication with user account with Teams administrative role, and fetches list of Teams users.  
 __Note__: App registration used in the sample must have granted `user_impersonation` scope for Skype and Teams Tenant Admin API and allow ROPC flow. User account in credentials must have Teams administrative role in tenant.
