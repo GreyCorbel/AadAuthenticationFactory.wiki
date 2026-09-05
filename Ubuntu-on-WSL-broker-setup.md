@@ -75,6 +75,7 @@ Adjust `4.0.0` if a different module version is installed.
 You can also test loading the library directly in PowerShell:
 
 ```powershell
+$runtime = "$HOME/.local/share/powershell/Modules/AadAuthenticationFactory/4.0.0/runtimes/linux-x64/native/libmsalruntime.so"
 [System.Runtime.InteropServices.NativeLibrary]::Load($runtime)
 ```
 
@@ -88,17 +89,17 @@ Create a named broker factory:
 Import-Module AadAuthenticationFactory -Force
 
 New-AadAuthenticationFactory `
-    -Name gc `
-    -TenantId greycorbel.com `
+    -Name me `
+    -TenantId mytenant.com `
     -AuthMode Broker `
-    -UserNameHint jiri.formacek@greycorbel.com `
+    -UserNameHint Joe.Doek@mytenant.com `
     -DefaultScopes 'https://graph.microsoft.com/.default'
 ```
 
 Request the token:
 
 ```powershell
-$token = Get-AadToken -Factory gc -Verbose
+$token = Get-AadToken -Factory me -Verbose
 $token.AccessToken | Test-AadToken -PayloadOnly
 ```
 
