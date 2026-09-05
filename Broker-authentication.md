@@ -17,6 +17,7 @@ Broker availability depends on OS components and enrollment state:
 ### Linux (Microsoft SSO for Linux broker)
 - Linux broker authentication requires the **Microsoft identity broker** package installed (e.g., `sudo apt install microsoft-identity-broker` or `sudo dnf install microsoft-identity-broker`). [4](https://self-issued.info/?p=1561)  
 - MSAL broker support on Linux is introduced with **Microsoft.Identity.Client v4.69.1+**. [4](https://self-issued.info/?p=1561)  
+- For WSL-specific prerequisites, WebKitGTK installation, validation, and troubleshooting, see [Broker authentication on Ubuntu in WSL](https://github.com/greycorbel/AadAuthenticationFactory/wiki/Ubuntu-on-WSL-broker-setup).
 
 ### macOS (Company Portal broker)
 - On macOS, the broker comes with the **Company Portal** app. [5](https://learn.microsoft.com/en-us/entra/msal/dotnet/acquiring-tokens/desktop-mobile/acquiring-tokens-interactively)  
