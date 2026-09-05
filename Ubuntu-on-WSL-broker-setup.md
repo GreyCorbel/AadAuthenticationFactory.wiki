@@ -109,45 +109,34 @@ The first request can show an interactive broker prompt. Later requests can use 
 
 `-AuthMode Interactive` is different from `-AuthMode Broker`. Interactive mode launches a system browser for sign-in and listens on a temporary `http://localhost` address for the authentication response.
 
-In WSL, MSAL needs a URL-opening tool that can launch either:
+In WSL, MSAL needs a URL-opening tool and a registered browser that can handle HTTPS URLs.
 
-- the default Windows browser through `wslview`; or
-- a Linux browser installed inside WSL through `xdg-open`.
+### Install `xdg-utils`
 
-### Recommended: use the Windows browser through `wslview`
-
-`wslview` is part of the [wslu](https://wslutiliti.es/wslu/) utilities. First try the Ubuntu package:
+Install `xdg-utils`, which provides the `xdg-open` command used by MSAL:
 
 ```bash
 sudo apt update
-sudo apt install --yes wslu
+sudo apt install --yes xdg-utils
 ```
 
-If the package is not available for the installed Ubuntu release, use the official wslu PPA rather than a repository for a different Ubuntu version:
-
-```bash
-sudo apt install --yes software-properties-common
-sudo add-apt-repository --yes ppa:wslutilities/wslu
-sudo apt update
-sudo apt install --yes wslu
-```
-
-If the PPA does not publish packages for the installed Ubuntu release, do not force packages from an older release. Use the `xdg-open` option below or follow the current installation instructions from the [wslu project](https://wslutiliti.es/wslu/install.html).
-
-Verify that `wslview` is available and can open the Windows browser:
-
-```bash
-command -v wslview
-wslview https://login.microsoftonline.com
-```
-
-Start a new PowerShell process after installing it, then verify discovery from PowerShell:
+Start a new PowerShell process after installation, then verify that PowerShell can find the command:
 
 ```powershell
-Get-Command wslview -ErrorAction Stop
+Get-Command xdg-open -ErrorAction Stop
 ```
 
-Create an interactive factory and request a token:
+Test the complete URL-opening path before running authentication:
+
+```bash
+command -v xdg-open
+xdg-settings get default-web-browser
+xdg-open https://login.microsoftonline.com
+```
+
+`xdg-utils` provides the opener, but not a browser. The test URL must open successfully in a graphical browser available to the WSL session. If no browser opens, install or configure a WSLg-compatible Linux browser and make it the default HTTPS handler before continuing.
+
+After the test succeeds, create an interactive factory and request a token:
 
 ```powershell
 Import-Module AadAuthenticationFactory -Force
@@ -162,26 +151,7 @@ New-AadAuthenticationFactory `
 $token = Get-AadToken -Factory interactive -Verbose
 ```
 
-The Windows default browser should open. After sign-in, the browser posts the response to the temporary loopback listener in PowerShell and displays an authentication-complete page.
-
-### Alternative: use a Linux browser through `xdg-open`
-
-Install `xdg-open`:
-
-```bash
-sudo apt update
-sudo apt install --yes xdg-utils
-```
-
-This option also requires a graphical Linux browser installed in WSL. `xdg-utils` alone does not provide a browser. Verify the configured browser and opener:
-
-```bash
-command -v xdg-open
-xdg-settings get default-web-browser
-xdg-open https://login.microsoftonline.com
-```
-
-Use this approach only when the test URL opens successfully in a WSLg-hosted Linux browser.
+The configured browser should open. After sign-in, the browser posts the response to the temporary loopback listener in PowerShell and displays an authentication-complete page.
 
 ## Troubleshooting
 
@@ -200,50 +170,45 @@ Open a new PowerShell process after installation and retry the command.
 
 This error applies to browser-based interactive authentication. It means MSAL could not find or execute a supported URL opener.
 
-1. Check which openers are visible:
-
-   ```bash
-   for tool in wslview xdg-open gnome-open kfmclient; do
-     command -v "$tool" || true
-   done
-   ```
-
-2. For the recommended Windows-browser integration, install and test `wslview`:
+1. Install `xdg-utils`:
 
    ```bash
    sudo apt update
-   sudo apt install --yes wslu
-   wslview https://login.microsoftonline.com
+   sudo apt install --yes xdg-utils
    ```
 
-3. If Ubuntu does not provide `wslu`, use the official PPA as described in [Recommended: use the Windows browser through `wslview`](#recommended-use-the-windows-browser-through-wslview).
+2. Check that `xdg-open` is visible and that a default browser is registered:
 
-4. Close and reopen PowerShell after installing the opener. Confirm it is on the process path:
+   ```bash
+   command -v xdg-open
+   xdg-settings get default-web-browser
+   ```
+
+3. Verify that the opener can launch the configured browser:
+
+   ```bash
+   xdg-open https://login.microsoftonline.com
+   ```
+
+4. Close and reopen PowerShell. Confirm that the new process can find the opener:
 
    ```powershell
-   Get-Command wslview -ErrorAction Stop
+   Get-Command xdg-open -ErrorAction Stop
    ```
 
 5. Retry `Get-AadToken`. Creating the factory does not launch the browser; token acquisition does.
 
-If `wslview` is installed but cannot launch a Windows application, verify WSL interoperability:
-
-```bash
-cmd.exe /c start https://login.microsoftonline.com
-```
-
-Check `/etc/wsl.conf` for settings that disable interoperability. A compatible configuration is:
-
-```ini
-[interop]
-enabled=true
-appendWindowsPath=true
-```
-
-After changing `/etc/wsl.conf`, restart WSL from Windows PowerShell:
+If step 3 fails, `xdg-open` is installed but does not have a working browser handler. Install or configure a graphical Linux browser under WSLg, then repeat the test. If the session cannot run a graphical browser, use `-AuthMode DeviceCode` instead:
 
 ```powershell
-wsl --shutdown
+New-AadAuthenticationFactory `
+    -Name deviceCode `
+    -TenantId mytenant.com `
+    -AuthMode DeviceCode `
+    -UserNameHint Joe.Doe@mytenant.com `
+    -DefaultScopes 'https://graph.microsoft.com/.default'
+
+$token = Get-AadToken -Factory deviceCode -Verbose
 ```
 
 Do not solve this error by copying an authentication URL from verbose logs into another machine. Authentication URLs can contain request-specific security values and should be handled as sensitive data.
