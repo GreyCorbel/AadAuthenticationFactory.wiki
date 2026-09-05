@@ -105,6 +105,84 @@ $token.AccessToken | Test-AadToken -PayloadOnly
 
 The first request can show an interactive broker prompt. Later requests can use the account and token state maintained by the broker.
 
+## Browser-based interactive authentication
+
+`-AuthMode Interactive` is different from `-AuthMode Broker`. Interactive mode launches a system browser for sign-in and listens on a temporary `http://localhost` address for the authentication response.
+
+In WSL, MSAL needs a URL-opening tool that can launch either:
+
+- the default Windows browser through `wslview`; or
+- a Linux browser installed inside WSL through `xdg-open`.
+
+### Recommended: use the Windows browser through `wslview`
+
+`wslview` is part of the [wslu](https://wslutiliti.es/wslu/) utilities. First try the Ubuntu package:
+
+```bash
+sudo apt update
+sudo apt install --yes wslu
+```
+
+If the package is not available for the installed Ubuntu release, use the official wslu PPA rather than a repository for a different Ubuntu version:
+
+```bash
+sudo apt install --yes software-properties-common
+sudo add-apt-repository --yes ppa:wslutilities/wslu
+sudo apt update
+sudo apt install --yes wslu
+```
+
+If the PPA does not publish packages for the installed Ubuntu release, do not force packages from an older release. Use the `xdg-open` option below or follow the current installation instructions from the [wslu project](https://wslutiliti.es/wslu/install.html).
+
+Verify that `wslview` is available and can open the Windows browser:
+
+```bash
+command -v wslview
+wslview https://login.microsoftonline.com
+```
+
+Start a new PowerShell process after installing it, then verify discovery from PowerShell:
+
+```powershell
+Get-Command wslview -ErrorAction Stop
+```
+
+Create an interactive factory and request a token:
+
+```powershell
+Import-Module AadAuthenticationFactory -Force
+
+New-AadAuthenticationFactory `
+    -Name interactive `
+    -TenantId mytenant.com `
+    -AuthMode Interactive `
+    -UserNameHint Joe.Doe@mytenant.com `
+    -DefaultScopes 'https://graph.microsoft.com/.default'
+
+$token = Get-AadToken -Factory interactive -Verbose
+```
+
+The Windows default browser should open. After sign-in, the browser posts the response to the temporary loopback listener in PowerShell and displays an authentication-complete page.
+
+### Alternative: use a Linux browser through `xdg-open`
+
+Install `xdg-open`:
+
+```bash
+sudo apt update
+sudo apt install --yes xdg-utils
+```
+
+This option also requires a graphical Linux browser installed in WSL. `xdg-utils` alone does not provide a browser. Verify the configured browser and opener:
+
+```bash
+command -v xdg-open
+xdg-settings get default-web-browser
+xdg-open https://login.microsoftonline.com
+```
+
+Use this approach only when the test URL opens successfully in a WSLg-hosted Linux browser.
+
 ## Troubleshooting
 
 ### `libwebkit2gtk-4.1.so.0: cannot open shared object file`
@@ -117,6 +195,76 @@ sudo apt install --yes libwebkit2gtk-4.1-0
 ```
 
 Open a new PowerShell process after installation and retry the command.
+
+### `Unable to open a web page using xdg-open, gnome-open, kfmclient or wslview tools`
+
+This error applies to browser-based interactive authentication. It means MSAL could not find or execute a supported URL opener.
+
+1. Check which openers are visible:
+
+   ```bash
+   for tool in wslview xdg-open gnome-open kfmclient; do
+     command -v "$tool" || true
+   done
+   ```
+
+2. For the recommended Windows-browser integration, install and test `wslview`:
+
+   ```bash
+   sudo apt update
+   sudo apt install --yes wslu
+   wslview https://login.microsoftonline.com
+   ```
+
+3. If Ubuntu does not provide `wslu`, use the official PPA as described in [Recommended: use the Windows browser through `wslview`](#recommended-use-the-windows-browser-through-wslview).
+
+4. Close and reopen PowerShell after installing the opener. Confirm it is on the process path:
+
+   ```powershell
+   Get-Command wslview -ErrorAction Stop
+   ```
+
+5. Retry `Get-AadToken`. Creating the factory does not launch the browser; token acquisition does.
+
+If `wslview` is installed but cannot launch a Windows application, verify WSL interoperability:
+
+```bash
+cmd.exe /c start https://login.microsoftonline.com
+```
+
+Check `/etc/wsl.conf` for settings that disable interoperability. A compatible configuration is:
+
+```ini
+[interop]
+enabled=true
+appendWindowsPath=true
+```
+
+After changing `/etc/wsl.conf`, restart WSL from Windows PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+Do not solve this error by copying an authentication URL from verbose logs into another machine. Authentication URLs can contain request-specific security values and should be handled as sensitive data.
+
+### Browser opens, but authentication does not return to PowerShell
+
+Interactive authentication uses a temporary loopback redirect. Check the following:
+
+- The app registration is configured as a **Mobile and desktop application**.
+- `http://localhost` is registered as a redirect URI when using a custom client ID.
+- A firewall, VPN, proxy, or endpoint-security product is not blocking Windows-to-WSL localhost forwarding.
+- Only one token request is active for that factory.
+
+Update and restart WSL if localhost or WSLg integration is not working:
+
+```powershell
+wsl --update
+wsl --shutdown
+```
+
+Then reopen Ubuntu, start a new PowerShell process, and retry.
 
 ### Find other missing native libraries
 
