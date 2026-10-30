@@ -2,6 +2,8 @@
 Module supports loggin in to B2C tenants.  
 Sample below shows how to get AAD token usable to authenticate with applications integrated with B2C tenant
 
+**Broker limitation:** B2C policies are not supported with macOS Broker/WAM factories. Use another supported public-client mode for B2C authentication.
+
 ```powershell
 $myB2CTenant = 'myb2ctenant.onmicrosoft.com'
 $myB2CClientId = 'd01734f1-2a3f-452e-ad42-8ffe7ae300bf'

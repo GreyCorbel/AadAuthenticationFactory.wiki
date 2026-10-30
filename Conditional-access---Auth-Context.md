@@ -2,7 +2,7 @@ Example below shows how to use authentication factory when asking for tokens for
 
 > *Note:* For more information about this feature, and for guidance how to configure and developp backend application to support step-up authentication, see [Microsoft Documentation](https://learn.microsoft.com/en-us/entra/identity-platform/developer-guide-conditional-access-authentication-context)
 
-Authentication factory for `Interactive`, `DeviceCode` and `WAM` public client flows suports asking for step-up authentication when factoray is created with parameter `WithClaimsRequestSupport`
+Public-client factories support step-up authentication when created with `-WithClaimsRequestSupport`. The `Interactive`, `DeviceCode`, and broker (`WAM`/`Broker`) modes can process the resulting claims challenge. Configure the resource API to return its `WWW-Authenticate` challenge, then pass the parsed parameters to `Get-AadToken` as shown below.
 
 Factory created with this paraneter announces its step-up capability, and when asking for tokens for resources that also advertise step-up authentication capability in their applicatiuon manifest, token receives `xms_cc` claim.
 
